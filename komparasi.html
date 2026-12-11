@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TitipGarasi - Komparasi Kendaraan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#004ac6",
+                        "primary-container": "#2563eb",
+                        "on-primary": "#ffffff",
+                        "surface": "#eef3ff",
+                        "on-surface": "#0b1c30",
+                        "surface-container": "#dce9ff",
+                        "surface-container-low": "#e7f0ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#434655",
+                        tertiary: "#006242",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#007d55",
+                        error: "#ba1a1a"
+                    },
+                    fontFamily: {
+                        sans: ["Plus Jakarta Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/theme.css"/>
+</head>
+<body class="bg-surface font-sans text-on-surface antialiased min-h-screen flex flex-col">
+
+<!-- HEADER SPA -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm border-b border-gray-100">
+    <div class="h-20 max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2 shrink-0">
+            <span class="material-symbols-outlined text-primary text-3xl">directions_car</span>
+            <a href="index.html" class="font-bold text-xl tracking-tight text-on-surface hover:text-primary transition-colors">TitipGarasi</a>
+        </div>
+        <nav class="hidden xl:flex items-center gap-6">
+            <a href="index.html" class="text-on-surface-variant hover:text-primary font-semibold transition-colors">Katalog Kendaraan</a>
+            <a href="kalkulator_kredit.html" class="text-on-surface-variant hover:text-primary font-semibold transition-colors">Simulasi Kredit</a>
+            <a href="komparasi.html" class="text-primary font-bold transition-colors">Komparasi</a>
+        </nav>
+        <div class="flex items-center gap-4 shrink-0" id="auth-section">
+            <a href="auth/login.php" class="hidden md:inline-flex items-center font-semibold text-primary px-4 py-2 rounded-lg border border-primary hover:bg-surface-container-low transition-colors">Masuk / Daftar</a>
+        </div>
+    </div>
+</header>
+
+<main class="w-full pt-20 flex-1">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 py-12">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-on-surface">Komparasi Kendaraan</h1>
+            <p class="text-on-surface-variant mt-2">Bandingkan dua kendaraan side-by-side untuk membantu pilihan Anda.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10">
+            <!-- Slot Kendaraan 1 -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-gray-200/40 border border-gray-100 overflow-hidden flex flex-col">
+                <div class="p-4 bg-surface-container-low border-b border-gray-100">
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Pilih Kendaraan 1</label>
+                    <select id="select-car-1" class="w-full px-4 py-2.5 bg-white rounded-lg border-transparent focus:border-primary transition-colors font-bold" onchange="renderCar(1)">
+                        <option value="">-- Loading Data... --</option>
+                    </select>
+                </div>
+                <div id="display-car-1" class="p-6 flex-1 flex flex-col items-center justify-center text-center">
+                    <span class="material-symbols-outlined text-6xl text-gray-300 mb-2">directions_car</span>
+                    <p class="text-on-surface-variant">Pilih kendaraan dari dropdown di atas.</p>
+                </div>
+            </div>
+
+            <!-- Slot Kendaraan 2 -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-gray-200/40 border border-gray-100 overflow-hidden flex flex-col">
+                <div class="p-4 bg-surface-container-low border-b border-gray-100">
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Pilih Kendaraan 2</label>
+                    <select id="select-car-2" class="w-full px-4 py-2.5 bg-white rounded-lg border-transparent focus:border-primary transition-colors font-bold" onchange="renderCar(2)">
+                        <option value="">-- Loading Data... --</option>
+                    </select>
+                </div>
+                <div id="display-car-2" class="p-6 flex-1 flex flex-col items-center justify-center text-center">
+                    <span class="material-symbols-outlined text-6xl text-gray-300 mb-2">directions_car</span>
+                    <p class="text-on-surface-variant">Pilih kendaraan dari dropdown di atas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hasil perbandingan (muncul setelah dua kendaraan dipilih) -->
+        <section id="hasil-komparasi" class="hidden mt-10"></section>
+    </div>
+</main>
+
+<script>
+let vehicleData = [];
+
+// SPA LOGIC: Check Session for Header
+async function loadSession() {
+    try {
+        const response = await fetch('api/session.php', { cache: 'no-store' });
+        const data = await response.json();
+        const authSection = document.getElementById('auth-section');
+        
+        if (data.status === 'logged_in') {
+            const safeName = String(data.name ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const btn = 'hidden md:inline-flex items-center gap-1 bg-tertiary text-on-tertiary px-4 py-2 rounded-lg font-semibold hover:bg-tertiary-container transition-colors shadow-sm';
+            const txt = 'hidden md:inline-flex items-center gap-1 text-primary font-semibold hover:underline';
+            let links = '';
+            if (data.role === 'admin') {
+                links = `<a href="admin/dashboard.php" class="${btn}">Panel Admin</a><a href="chat/index.php" class="${txt}">Pesan</a>`;
+            } else if (data.role === 'owner') {
+                links = `<a href="owner/dashboard.php" class="${btn}">Dashboard Owner</a>`;
+            } else if (data.role === 'sales' || data.role === 'penjual') {
+                links = `<a href="seller/dashboard_analitik.php" class="${btn}">Dashboard Sales</a><a href="chat/index.php" class="${txt}">Pesan</a>`;
+            } else {
+                links = `<a href="profile/garasi_saya.php" class="hidden md:inline-flex items-center gap-1 bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-container transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">favorite</span> Garasi Saya</a><a href="chat/index.php" class="${txt}">Pesan</a>`;
+            }
+            authSection.innerHTML = `${links}<a href="profile/my_profile.php" class="flex items-center gap-2 text-on-surface font-semibold px-3 py-2 rounded-lg hover:bg-surface-container-low transition-colors"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">person</span></div><span>${safeName}</span></a><a href="auth/logout.php" class="text-error font-semibold hover:underline text-sm ml-2">Logout</a>`;
+        } else {
+            authSection.innerHTML = `<a href="auth/login.php" class="font-semibold text-primary px-4 py-2 rounded-lg border border-primary hover:bg-surface-container-low transition-colors">Masuk / Daftar</a>`;
+        }
+    } catch (err) { console.error('Gagal meload session', err); }
+}
+
+async function fetchVehicles() {
+    try {
+        const response = await fetch('api/catalog.php');
+        const json = await response.json();
+        
+        if(json.status === 'success') {
+            vehicleData = json.data;
+            populateDropdowns();
+            pilihDariUrl();
+        }
+    } catch (err) {
+        console.error("Gagal load catalog untuk komparasi", err);
+    }
+}
+
+function populateDropdowns() {
+    const s1 = document.getElementById('select-car-1');
+    const s2 = document.getElementById('select-car-2');
+    
+    let options = `<option value="">-- Pilih Kendaraan --</option>`;
+    vehicleData.forEach(car => {
+        options += `<option value="${car.id}">${esc(namaKendaraan(car))} (${car.year}) - Rp ${parseInt(car.price).toLocaleString('id-ID')}</option>`;
+    });
+    
+    s1.innerHTML = options;
+    s2.innerHTML = options;
+}
+
+function renderCarSlot(slotNumber) {
+    const carId = document.getElementById(`select-car-${slotNumber}`).value;
+    const display = document.getElementById(`display-car-${slotNumber}`);
+    
+    if(!carId) {
+        display.innerHTML = `<span class="material-symbols-outlined text-6xl text-gray-300 mb-2">directions_car</span><p class="text-on-surface-variant">Pilih kendaraan dari dropdown di atas.</p>`;
+        return;
+    }
+    
+    const car = vehicleData.find(v => v.id == carId);
+    if(car) {
+        let imgHtml = car.main_image ? `<img src="${encodeURI(car.main_image)}" class="w-full h-48 object-cover rounded-xl mb-6 shadow-md">` : `<div class="w-full h-48 bg-gray-100 rounded-xl mb-6 flex items-center justify-center text-gray-400"><span class="material-symbols-outlined text-4xl">no_photography</span></div>`;
+        
+        let price = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(car.price);
+        
+        let template = `
+            ${imgHtml}
+            <div class="text-left w-full space-y-4">
+                <div>
+                    <h3 class="text-2xl font-black text-on-surface">${esc(namaKendaraan(car))}</h3>
+                    <p class="text-primary font-bold text-xl mt-1">${price}</p>
+                </div>
+                
+                <ul class="space-y-3 mt-6 pt-6 border-t border-gray-100">
+                    <li class="flex justify-between items-center">
+                        <span class="text-sm text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Tahun</span>
+                        <span class="font-bold text-on-surface">${car.year}</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span class="text-sm text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">handyman</span> Kondisi</span>
+                        <span class="font-bold text-on-surface capitalize">${car.condition_status}</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span class="text-sm text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">location_on</span> Lokasi</span>
+                        <span class="font-bold text-on-surface">${car.location}</span>
+                    </li>
+                </ul>
+                
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <a href="views/detail_kendaraan.php?id=${car.id}" class="block w-full py-3 bg-primary text-on-primary rounded-xl font-bold text-center hover:bg-primary-container transition-colors shadow-sm">Lihat Detail Lengkap</a>
+                </div>
+            </div>
+        `;
+        
+        display.innerHTML = template;
+        display.classList.remove("justify-center", "text-center", "items-center");
+        display.classList.add("justify-start", "items-start");
+    }
+}
+
+// ================= HASIL PERBANDINGAN =================
+const ASUMSI_CICILAN = { dp: 0.2, bunga: 0.06, tahun: 4 }; // sama dengan rumus Simulasi Kredit (bunga flat)
+const specCache = {};
+let compareToken = 0;
+
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Math.round(n));
+const fmtAngka = (n) => new Intl.NumberFormat('id-ID').format(n);
+const angka = (v) => { const n = parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10); return Number.isNaN(n) ? null : n; };
+const gabung = (arr) => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' dan ' + arr[arr.length - 1];
+
+function namaKendaraan(car) {
+    const brand = String(car.brand_name || '').trim();
+    const model = String(car.model || '').trim();
+    return model.toLowerCase().startsWith(brand.toLowerCase()) ? model : `${brand} ${model}`.trim();
+}
+
+function renderCar(slotNumber) {
+    renderCarSlot(slotNumber);
+    updateComparison();
+}
+
+function estimasiCicilan(harga) {
+    const pokok = harga * (1 - ASUMSI_CICILAN.dp);
+    const total = pokok * (1 + ASUMSI_CICILAN.bunga * ASUMSI_CICILAN.tahun);
+    return total / (ASUMSI_CICILAN.tahun * 12);
+}
+
+// Ambil spesifikasi dari api/compare.php (di-cache). Mengembalikan null kalau API tidak tersedia.
+async function muatSpesifikasi(ids) {
+    const belum = ids.filter(id => !(id in specCache));
+    if (belum.length) {
+        try {
+            const res = await fetch(`api/compare.php?ids=${belum.join(',')}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            if (json.status !== 'success') throw new Error('Respons tidak valid');
+            json.data.forEach(d => { specCache[String(d.id)] = d; });
+            belum.forEach(id => { if (!(id in specCache)) specCache[id] = { specs: {}, category_name: null, category_type: null }; });
+        } catch (err) {
+            console.warn('Spesifikasi tidak tersedia:', err);
+            return null;
+        }
+    }
+    return ids.map(id => specCache[id]);
+}
+
+// 'a' / 'b' / 'tie' / null (tidak bisa dibandingkan)
+function menang(a, b, lebihKecilLebihBaik) {
+    if (a === null || b === null) return null;
+    if (a === b) return 'tie';
+    return ((a < b) === lebihKecilLebihBaik) ? 'a' : 'b';
+}
+
+function sel(teks, win, sisi) {
+    const unggul = win === sisi;
+    const ikon = unggul ? '<span class="material-symbols-outlined text-[16px] align-middle mr-1">check_circle</span>' : '';
+    return `<td class="px-4 py-3 text-sm ${unggul ? 'bg-tertiary/10 text-tertiary font-bold' : 'text-on-surface font-semibold'}">${ikon}${teks}</td>`;
+}
+
+function baris(label, ikon, teksA, teksB, win, selisih) {
+    return `<tr class="border-t border-gray-100">
+        <td class="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap"><span class="material-symbols-outlined text-[18px] align-middle mr-2">${ikon}</span>${label}</td>
+        ${sel(teksA, win, 'a')}${sel(teksB, win, 'b')}
+        <td class="px-4 py-3 text-sm text-on-surface-variant">${selisih || '-'}</td>
+    </tr>`;
+}
+
+function tile(judul, nilai, ket) {
+    return `<div class="bg-surface-container-low rounded-xl p-4">
+        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">${judul}</p>
+        <p class="text-xl font-black text-on-surface mt-1">${nilai}</p>
+        <p class="text-xs text-on-surface-variant mt-1">${ket}</p>
+    </div>`;
+}
+
+async function updateComparison() {
+    const wrap = document.getElementById('hasil-komparasi');
+    const idA = document.getElementById('select-car-1').value;
+    const idB = document.getElementById('select-car-2').value;
+
+    if (!idA || !idB) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
+    wrap.classList.remove('hidden');
+
+    if (idA === idB) {
+        wrap.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-5 flex items-center gap-3"><span class="material-symbols-outlined">info</span><span class="font-semibold">Anda memilih kendaraan yang sama di kedua slot. Pilih dua kendaraan berbeda untuk melihat perbandingan.</span></div>`;
+        return;
+    }
+
+    const token = ++compareToken;
+    wrap.innerHTML = `<div class="text-center py-10 text-on-surface-variant font-semibold"><span class="material-symbols-outlined animate-spin text-primary align-middle mr-2">autorenew</span>Menyusun perbandingan...</div>`;
+
+    const A = vehicleData.find(v => String(v.id) === String(idA));
+    const B = vehicleData.find(v => String(v.id) === String(idB));
+    if (!A || !B) { wrap.classList.add('hidden'); return; }
+
+    const meta = await muatSpesifikasi([String(idA), String(idB)]);
+    if (token !== compareToken) return; // pilihan berubah saat menunggu
+    const mA = meta ? meta[0] : null, mB = meta ? meta[1] : null;
+    const sA = (mA && mA.specs) || {}, sB = (mB && mB.specs) || {};
+
+    const nA = namaKendaraan(A), nB = namaKendaraan(B);
+    const hA = Number(A.price), hB = Number(B.price);
+    const thA = Number(A.year), thB = Number(B.year);
+    const kmA = angka(sA['Jarak Tempuh']), kmB = angka(sB['Jarak Tempuh']);
+    const ccA = angka(sA['Kapasitas Mesin']), ccB = angka(sB['Kapasitas Mesin']);
+    const cicA = estimasiCicilan(hA), cicB = estimasiCicilan(hB);
+
+    // ---- Penilaian (harga, usia, jarak tempuh) ----
+    const wHarga = menang(hA, hB, true);
+    const wTahun = menang(thA, thB, false);
+    const wKm = menang(kmA, kmB, true);
+    const nilai = { a: 0, b: 0 };
+    const kelebihan = { a: [], b: [] };
+    const ringkas = [];
+
+    if (wHarga === 'a' || wHarga === 'b') {
+        nilai[wHarga]++;
+        const d = Math.abs(hA - hB), pct = Math.round(d / Math.min(hA, hB) * 100);
+        kelebihan[wHarga].push(`harga yang lebih hemat (selisih ${fmtRp(d)}, sekitar ${pct}%)`);
+        ringkas.push(`${wHarga === 'a' ? nA : nB} lebih murah ${fmtRp(d)} (${pct}%)`);
+    }
+    if (wTahun === 'a' || wTahun === 'b') {
+        nilai[wTahun]++;
+        const d = Math.abs(thA - thB);
+        kelebihan[wTahun].push(`unit yang lebih baru (${d} tahun)`);
+        ringkas.push(`${wTahun === 'a' ? nA : nB} lebih baru ${d} tahun`);
+    }
+    if (wKm === 'a' || wKm === 'b') {
+        nilai[wKm]++;
+        const d = Math.abs(kmA - kmB);
+        kelebihan[wKm].push(`jarak tempuh yang lebih rendah (${fmtAngka(d)} km)`);
+        ringkas.push(`${wKm === 'a' ? nA : nB} lebih rendah ${fmtAngka(d)} km`);
+    }
+    const dinilai = [wHarga, wTahun, wKm].filter(w => w !== null).length;
+
+    const tidakSetara = !!(mA && mB && mA.category_type && mB.category_type && mA.category_type !== mB.category_type);
+    let juara = 'seimbang';
+    if (!tidakSetara) {
+        if (nilai.a > nilai.b) juara = 'a'; else if (nilai.b > nilai.a) juara = 'b';
+    }
+
+    // ---- Peringatan jenis kendaraan ----
+    let peringatan = '';
+    if (tidakSetara) {
+        peringatan = `<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 flex items-start gap-3 text-sm"><span class="material-symbols-outlined">warning</span><span><b>Jenis kendaraan berbeda</b> (${esc(mA.category_type)} vs ${esc(mB.category_type)}). Selisihnya tetap ditampilkan di bawah, tetapi sistem tidak menentukan mana yang lebih unggul karena keduanya tidak setara.</span></div>`;
+    }
+    const adaSpek = !!meta;
+    const infoSpek = adaSpek ? '' : `<div class="bg-surface-container-low text-on-surface-variant rounded-xl p-4 text-sm flex items-start gap-3"><span class="material-symbols-outlined">info</span><span>Data spesifikasi (jarak tempuh, transmisi, dll.) belum bisa dimuat. Pastikan file <code>api/compare.php</code> sudah dipasang. Perbandingan sementara hanya memakai harga dan tahun.</span></div>`;
+
+    // ---- Banner hasil ----
+    const semuaSama = dinilai > 0 && nilai.a === 0 && nilai.b === 0;
+    const judulJuara = tidakSetara
+        ? 'Kurang setara untuk dibandingkan'
+        : (juara === 'seimbang' ? (semuaSama ? 'Kedua kendaraan setara' : 'Hasil seimbang') : `${esc(juara === 'a' ? nA : nB)} unggul`);
+    const skor = tidakSetara
+        ? 'Jenis kendaraan berbeda, jadi hanya selisih angka yang ditampilkan.'
+        : (dinilai === 0
+            ? 'Belum ada kriteria yang bisa dinilai.'
+            : (semuaSama
+                ? 'Nilai kedua kendaraan sama pada semua kriteria yang dinilai.'
+                : `Unggul di ${nilai.a} dari ${dinilai} kriteria untuk ${esc(nA)}, dan ${nilai.b} dari ${dinilai} untuk ${esc(nB)}.`));
+
+    // ---- Tile selisih ----
+    const dHarga = Math.abs(hA - hB);
+    const tHarga = tile('Selisih Harga', fmtRp(dHarga), wHarga === 'tie' ? 'Harga sama' : `${esc(wHarga === 'a' ? nA : nB)} lebih murah`);
+    const tUsia = tile('Selisih Usia', `${Math.abs(thA - thB)} tahun`, wTahun === 'tie' ? 'Tahun sama' : `${esc(wTahun === 'a' ? nA : nB)} lebih baru`);
+    const tKm = (kmA !== null && kmB !== null)
+        ? tile('Selisih Jarak Tempuh', `${fmtAngka(Math.abs(kmA - kmB))} km`, wKm === 'tie' ? 'Jarak tempuh sama' : `${esc(wKm === 'a' ? nA : nB)} lebih rendah`)
+        : tile('Selisih Jarak Tempuh', '-', 'Data tidak tersedia');
+    const tCic = tile('Selisih Cicilan / Bulan*', fmtRp(Math.abs(cicA - cicB)), Math.round(cicA) === Math.round(cicB) ? 'Cicilan sama' : `${esc(cicA < cicB ? nA : nB)} lebih ringan`);
+
+    // ---- Tabel ----
+    const teks = (v) => (v === undefined || v === null || v === '') ? '-' : esc(v);
+    const spekBaris = (label, ikon, kunci) => baris(label, ikon, teks(sA[kunci]), teks(sB[kunci]), null, '');
+    let tabel = '';
+    tabel += baris('Harga', 'payments', fmtRp(hA), fmtRp(hB), wHarga, wHarga === 'tie' ? 'Sama' : `${fmtRp(dHarga)} (${Math.round(dHarga / Math.min(hA, hB) * 100)}%)`);
+    tabel += baris('Tahun', 'calendar_month', thA, thB, wTahun, wTahun === 'tie' ? 'Sama' : `${Math.abs(thA - thB)} tahun`);
+    tabel += baris('Estimasi Cicilan / Bulan*', 'account_balance_wallet', fmtRp(cicA), fmtRp(cicB), menang(cicA, cicB, true), fmtRp(Math.abs(cicA - cicB)));
+    if (adaSpek) {
+        tabel += baris('Jarak Tempuh', 'speed', teks(sA['Jarak Tempuh']), teks(sB['Jarak Tempuh']), wKm, (kmA !== null && kmB !== null && kmA !== kmB) ? `${fmtAngka(Math.abs(kmA - kmB))} km` : (wKm === 'tie' ? 'Sama' : '-'));
+        tabel += baris('Kapasitas Mesin', 'engineering', teks(sA['Kapasitas Mesin']), teks(sB['Kapasitas Mesin']), null, (ccA !== null && ccB !== null && ccA !== ccB) ? `${fmtAngka(Math.abs(ccA - ccB))} cc` : '');
+        tabel += spekBaris('Transmisi', 'settings', 'Transmisi');
+        tabel += spekBaris('Bahan Bakar', 'local_gas_station', 'Bahan Bakar');
+        tabel += spekBaris('Kapasitas Penumpang', 'group', 'Kapasitas Penumpang');
+        tabel += spekBaris('Warna', 'palette', 'Warna');
+        tabel += spekBaris('Masa Pajak', 'event_available', 'Masa Pajak');
+        tabel += baris('Kategori', 'category', teks(mA && mA.category_name), teks(mB && mB.category_name), null, '');
+    }
+    tabel += baris('Kondisi', 'handyman', esc(A.condition_status), esc(B.condition_status), null, '');
+    tabel += baris('Lokasi', 'location_on', esc(A.location), esc(B.location), null, '');
+
+    // ---- Kesimpulan ----
+    let kesimpulan = '';
+    if (tidakSetara) {
+        kesimpulan = `<p class="text-on-surface">Karena <b>${esc(nA)}</b> (${esc(mA.category_type)}) dan <b>${esc(nB)}</b> (${esc(mB.category_type)}) berbeda jenis, sistem tidak memberi kesimpulan pemenang. ${ringkas.length ? `Fakta selisihnya: ${ringkas.map(esc).join('; ')}.` : ''} Untuk perbandingan yang adil, pilih dua kendaraan dengan jenis yang sama.</p>`;
+    } else if (dinilai === 0) {
+        kesimpulan = 'Data kedua kendaraan belum cukup untuk dibandingkan.';
+    } else if (semuaSama) {
+        kesimpulan = `<p class="text-on-surface"><b>${esc(nA)}</b> dan <b>${esc(nB)}</b> memiliki harga, tahun, dan jarak tempuh yang sama pada data listing. Bedakan dari kondisi fisik, riwayat servis, lokasi unit, dan kelengkapan surat.</p>
+            <p class="text-xs text-on-surface-variant mt-4">Kesimpulan dibuat otomatis dari data listing. Tetap lakukan cek fisik unit sebelum memutuskan.</p>`;
+    } else {
+        const kalimat = [];
+        if (juara === 'seimbang') {
+            kalimat.push(`Secara data, <b>${esc(nA)}</b> dan <b>${esc(nB)}</b> seimbang: masing-masing unggul pada ${nilai.a} kriteria.`);
+        } else {
+            const j = juara === 'a' ? nA : nB, k = juara === 'a' ? nB : nA;
+            kalimat.push(`Secara data, <b>${esc(j)}</b> lebih unggul dibanding ${esc(k)} (${nilai[juara]} dari ${dinilai} kriteria yang dinilai).`);
+        }
+        if (ringkas.length) kalimat.push(`Rinciannya: ${ringkas.map(esc).join('; ')}.`);
+        const pilih = [];
+        if (kelebihan.a.length) pilih.push(`<li>Pilih <b>${esc(nA)}</b> jika Anda memprioritaskan ${gabung(kelebihan.a)}.</li>`);
+        if (kelebihan.b.length) pilih.push(`<li>Pilih <b>${esc(nB)}</b> jika Anda memprioritaskan ${gabung(kelebihan.b)}.</li>`);
+        kesimpulan = `<p class="text-on-surface">${kalimat.join(' ')}</p>${pilih.length ? `<ul class="list-disc pl-5 mt-3 space-y-1 text-on-surface">${pilih.join('')}</ul>` : ''}
+            <p class="text-xs text-on-surface-variant mt-4">Kesimpulan dibuat otomatis dari harga, tahun, dan jarak tempuh pada data listing. Tetap lakukan cek fisik unit, riwayat servis, dan kelengkapan surat sebelum memutuskan.</p>`;
+    }
+
+    wrap.innerHTML = `
+    <div class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-gray-200/40 border border-gray-100 overflow-hidden">
+        <div class="bg-primary text-on-primary p-6 md:p-8">
+            <p class="text-sm font-semibold text-on-primary/80 flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">compare_arrows</span>Hasil Perbandingan</p>
+            <h2 class="text-2xl md:text-3xl font-black mt-1">${judulJuara}</h2>
+            <p class="text-on-primary/90 mt-2 text-sm md:text-base">${skor}</p>
+        </div>
+        <div class="p-4 md:p-8 space-y-6">
+            ${peringatan}${infoSpek}
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${tHarga}${tUsia}${tKm}${tCic}</div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-100">
+                <table class="w-full text-left min-w-[640px]">
+                    <thead class="bg-surface-container-low">
+                        <tr>
+                            <th class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Kriteria</th>
+                            <th class="px-4 py-3 text-sm font-bold text-on-surface">${esc(nA)}</th>
+                            <th class="px-4 py-3 text-sm font-bold text-on-surface">${esc(nB)}</th>
+                            <th class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant">Selisih</th>
+                        </tr>
+                    </thead>
+                    <tbody>${tabel}</tbody>
+                </table>
+            </div>
+            <p class="text-xs text-on-surface-variant">*Estimasi cicilan memakai DP ${ASUMSI_CICILAN.dp * 100}%, bunga ${ASUMSI_CICILAN.bunga * 100}% per tahun (flat), tenor ${ASUMSI_CICILAN.tahun} tahun. Ubah sendiri angkanya di menu Simulasi Kredit.</p>
+
+            <div class="bg-surface-container-low rounded-xl p-5 md:p-6">
+                <h3 class="font-bold text-on-surface flex items-center gap-2 mb-3"><span class="material-symbols-outlined text-primary">fact_check</span>Kesimpulan</h3>
+                ${kesimpulan}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a href="kalkulator_kredit.html?vehicle_id=${A.id}" class="py-3 px-4 rounded-xl border border-primary text-primary font-bold text-center hover:bg-surface-container-low transition-colors">Simulasi kredit ${esc(nA)}</a>
+                <a href="kalkulator_kredit.html?vehicle_id=${B.id}" class="py-3 px-4 rounded-xl border border-primary text-primary font-bold text-center hover:bg-surface-container-low transition-colors">Simulasi kredit ${esc(nB)}</a>
+            </div>
+        </div>
+    </div>`;
+}
+
+// Pilihan awal lewat tautan: komparasi.html?a=101&b=102
+function pilihDariUrl() {
+    const p = new URLSearchParams(window.location.search);
+    ['a', 'b'].forEach((k, i) => {
+        const id = p.get(k);
+        if (id && vehicleData.some(v => String(v.id) === id)) {
+            document.getElementById(`select-car-${i + 1}`).value = id;
+            renderCarSlot(i + 1);
+        }
+    });
+    updateComparison();
+}
+
+// Inisialisasi
+document.addEventListener("DOMContentLoaded", () => {
+    loadSession();
+    fetchVehicles();
+});
+</script>
+</body>
+</html>

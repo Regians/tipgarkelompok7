@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TitipGarasi - Simulasi Kredit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#004ac6",
+                        "primary-container": "#2563eb",
+                        "on-primary": "#ffffff",
+                        "surface": "#eef3ff",
+                        "on-surface": "#0b1c30",
+                        "surface-container": "#dce9ff",
+                        "surface-container-low": "#e7f0ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#434655",
+                        tertiary: "#006242",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#007d55",
+                        error: "#ba1a1a"
+                    },
+                    fontFamily: {
+                        sans: ["Plus Jakarta Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/theme.css"/>
+</head>
+<body class="bg-surface font-sans text-on-surface antialiased min-h-screen flex flex-col">
+
+<!-- HEADER SPA -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm border-b border-gray-100">
+    <div class="h-20 max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2 shrink-0">
+            <span class="material-symbols-outlined text-primary text-3xl">directions_car</span>
+            <a href="index.html" class="font-bold text-xl tracking-tight text-on-surface hover:text-primary transition-colors">TitipGarasi</a>
+        </div>
+        <nav class="hidden xl:flex items-center gap-6">
+            <a href="index.html" class="text-on-surface-variant hover:text-primary font-semibold transition-colors">Katalog Kendaraan</a>
+            <a href="kalkulator_kredit.html" class="text-primary font-bold transition-colors">Simulasi Kredit</a>
+            <a href="komparasi.html" class="text-on-surface-variant hover:text-primary font-semibold transition-colors">Komparasi</a>
+        </nav>
+        <div class="flex items-center gap-4 shrink-0" id="auth-section">
+            <a href="auth/login.php" class="hidden md:inline-flex items-center font-semibold text-primary px-4 py-2 rounded-lg border border-primary hover:bg-surface-container-low transition-colors">Masuk / Daftar</a>
+        </div>
+    </div>
+</header>
+
+<main class="w-full pt-20 flex-1">
+    <div class="max-w-4xl mx-auto px-4 lg:px-8 py-12">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-on-surface">Simulasi Kredit Kendaraan</h1>
+            <p class="text-on-surface-variant mt-2">Hitung perkiraan cicilan bulanan untuk mobil impian Anda dengan cepat.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-gray-200/40 border border-gray-100 p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-10">
+            
+            <!-- Form Input -->
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Pilih Kendaraan yang Dikreditkan</label>
+                    <select id="pilih_kendaraan" class="w-full px-4 py-3 bg-surface-container-low rounded-xl border-transparent focus:border-primary focus:bg-white transition-colors font-bold" onchange="pilihKendaraan();">
+                        <option value="">Memuat daftar kendaraan...</option>
+                    </select>
+                    <div id="preview_kendaraan" class="hidden mt-4 bg-surface-container-low rounded-xl overflow-hidden border border-gray-100"></div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Harga Kendaraan (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3 font-bold text-on-surface-variant">Rp</span>
+                        <input type="text" id="harga" value="150,000,000" class="w-full pl-12 pr-4 py-3 bg-surface-container-low rounded-xl border-transparent focus:border-primary focus:bg-white transition-colors font-bold text-lg" oninput="formatRupiah(this); hitungKredit(); cekHargaManual();">
+                    </div>
+                    <p id="hint_harga" class="hidden text-xs text-on-surface-variant mt-2"></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Uang Muka / DP (%)</label>
+                    <div class="flex items-center gap-4">
+                        <input type="range" id="dp_persen" min="10" max="80" value="20" class="flex-1 accent-primary" oninput="updateDpText(); hitungKredit();">
+                        <span id="dp_text" class="font-bold text-primary w-12 text-right">20%</span>
+                    </div>
+                    <div class="text-sm text-on-surface-variant mt-2" id="dp_amount">Rp 30.000.000</div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Suku Bunga per Tahun (%)</label>
+                    <input type="number" id="bunga" value="6" step="0.1" class="w-full px-4 py-3 bg-surface-container-low rounded-xl border-transparent focus:border-primary focus:bg-white transition-colors font-bold" oninput="hitungKredit();">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Tenor Kredit</label>
+                    <select id="tenor" class="w-full px-4 py-3 bg-surface-container-low rounded-xl border-transparent focus:border-primary focus:bg-white transition-colors font-bold" onchange="hitungKredit();">
+                        <option value="1">1 Tahun (12 Bulan)</option>
+                        <option value="2">2 Tahun (24 Bulan)</option>
+                        <option value="3">3 Tahun (36 Bulan)</option>
+                        <option value="4" selected>4 Tahun (48 Bulan)</option>
+                        <option value="5">5 Tahun (60 Bulan)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Hasil Output -->
+            <div class="bg-primary text-on-primary rounded-2xl p-6 md:p-8 flex flex-col justify-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+                <div class="absolute bottom-0 left-0 w-40 h-40 bg-white/5 rounded-full translate-y-1/3 -translate-x-1/4"></div>
+                
+                <div class="relative z-10 text-center mb-8">
+                    <span id="hasil_kendaraan" class="hidden mb-3 inline-block bg-white/15 px-3 py-1 rounded-full text-xs font-bold"></span>
+                    <span class="block text-on-primary/80 font-semibold mb-2">Perkiraan Cicilan per Bulan</span>
+                    <h2 class="text-3xl md:text-4xl font-black truncate" id="cicilan_per_bulan" title="Cicilan Per Bulan">Rp 0</h2>
+                </div>
+
+                <div class="relative z-10 space-y-4 text-sm bg-black/10 p-5 rounded-xl">
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-on-primary/80 whitespace-nowrap">Pokok Hutang</span>
+                        <span class="font-bold text-right" id="pokok_hutang">Rp 0</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-on-primary/80 whitespace-nowrap">Estimasi Total Bunga</span>
+                        <span class="font-bold text-right" id="total_bunga">Rp 0</span>
+                    </div>
+                    <div class="border-t border-white/20 pt-4 flex items-center justify-between gap-4">
+                        <span class="text-on-primary/80">Total Pinjaman</span>
+                        <span class="font-bold text-lg text-right" id="total_bayar">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// SPA LOGIC: Check Session for Header
+async function loadSession() {
+    try {
+        const response = await fetch('api/session.php', { cache: 'no-store' });
+        const data = await response.json();
+        const authSection = document.getElementById('auth-section');
+        
+        if (data.status === 'logged_in') {
+            const safeName = String(data.name ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const btn = 'hidden md:inline-flex items-center gap-1 bg-tertiary text-on-tertiary px-4 py-2 rounded-lg font-semibold hover:bg-tertiary-container transition-colors shadow-sm';
+            const txt = 'hidden md:inline-flex items-center gap-1 text-primary font-semibold hover:underline';
+            let links = '';
+            if (data.role === 'admin') {
+                links = `<a href="admin/dashboard.php" class="${btn}">Panel Admin</a><a href="chat/index.php" class="${txt}">Pesan</a>`;
+            } else if (data.role === 'owner') {
+                links = `<a href="owner/dashboard.php" class="${btn}">Dashboard Owner</a>`;
+            } else if (data.role === 'sales' || data.role === 'penjual') {
+                links = `<a href="seller/dashboard_analitik.php" class="${btn}">Dashboard Sales</a><a href="chat/index.php" class="${txt}">Pesan</a>`;
+            } else {
+                links = `<a href="profile/garasi_saya.php" class="hidden md:inline-flex items-center gap-1 bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-container transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">favorite</span> Garasi Saya</a><a href="chat/index.php" class="${txt}">Pesan</a>`;
+            }
+            authSection.innerHTML = `${links}<a href="profile/my_profile.php" class="flex items-center gap-2 text-on-surface font-semibold px-3 py-2 rounded-lg hover:bg-surface-container-low transition-colors"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">person</span></div><span>${safeName}</span></a><a href="auth/logout.php" class="text-error font-semibold hover:underline text-sm ml-2">Logout</a>`;
+        } else {
+            authSection.innerHTML = `<a href="auth/login.php" class="font-semibold text-primary px-4 py-2 rounded-lg border border-primary hover:bg-surface-container-low transition-colors">Masuk / Daftar</a>`;
+        }
+    } catch (err) { console.error('Gagal meload session', err); }
+}
+
+function formatRupiah(el) {
+    let value = el.value.replace(/[^,\d]/g, '');
+    if(!value) return;
+    el.value = new Intl.NumberFormat('id-ID').format(value);
+}
+
+function getRawValue(val) {
+    return parseInt(val.replace(/[^0-9]/g, '')) || 0;
+}
+
+function updateDpText() {
+    const dpPersen = document.getElementById('dp_persen').value;
+    document.getElementById('dp_text').innerText = dpPersen + '%';
+}
+
+function hitungKredit() {
+    const hargaStr = document.getElementById('harga').value;
+    const harga = getRawValue(hargaStr);
+    const dpPersen = parseFloat(document.getElementById('dp_persen').value);
+    const bungaTahun = parseFloat(document.getElementById('bunga').value) || 0;
+    const tenorTahun = parseInt(document.getElementById('tenor').value);
+    
+    const dp = harga * (dpPersen / 100);
+    const pokokHutang = harga - dp;
+    
+    // Flat rate calculation
+    const totalBunga = pokokHutang * (bungaTahun / 100) * tenorTahun;
+    const totalPinjaman = pokokHutang + totalBunga;
+    const cicilanPerBulan = totalPinjaman / (tenorTahun * 12);
+    
+    document.getElementById('dp_amount').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(dp);
+    document.getElementById('pokok_hutang').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(pokokHutang);
+    document.getElementById('total_bunga').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(totalBunga);
+    document.getElementById('total_bayar').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(totalPinjaman);
+    document.getElementById('cicilan_per_bulan').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(cicilanPerBulan);
+}
+
+// ---- Pilih kendaraan dari katalog ----
+let daftarKendaraan = [];
+const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function muatKendaraan() {
+    const sel = document.getElementById('pilih_kendaraan');
+    try {
+        const response = await fetch('api/catalog.php');
+        const json = await response.json();
+        if (json.status !== 'success') throw new Error('Respons katalog tidak valid');
+        daftarKendaraan = json.data;
+        let opsi = '<option value="">-- Input harga manual --</option>';
+        daftarKendaraan.forEach(car => {
+            opsi += `<option value="${car.id}">${esc(car.brand_name)} ${esc(car.model)} (${car.year}) - ${formatRp(car.price)}</option>`;
+        });
+        sel.innerHTML = opsi;
+
+        // Dukungan tautan langsung: kalkulator_kredit.html?vehicle_id=5
+        const params = new URLSearchParams(window.location.search);
+        const idAwal = params.get('vehicle_id') || params.get('id');
+        if (idAwal && daftarKendaraan.some(c => String(c.id) === idAwal)) {
+            sel.value = idAwal;
+            pilihKendaraan();
+        }
+    } catch (err) {
+        console.error('Gagal memuat kendaraan', err);
+        sel.innerHTML = '<option value="">-- Input harga manual (daftar kendaraan gagal dimuat) --</option>';
+    }
+}
+
+function pilihKendaraan() {
+    const id = document.getElementById('pilih_kendaraan').value;
+    const preview = document.getElementById('preview_kendaraan');
+    const badge = document.getElementById('hasil_kendaraan');
+    const hint = document.getElementById('hint_harga');
+    const car = daftarKendaraan.find(c => String(c.id) === String(id));
+
+    if (!car) {
+        preview.classList.add('hidden'); preview.innerHTML = '';
+        badge.classList.add('hidden'); hint.classList.add('hidden');
+        return;
+    }
+
+    const foto = car.main_image
+        ? `<img src="${encodeURI(car.main_image)}" alt="" class="w-full h-44 object-cover">`
+        : `<div class="w-full h-44 bg-gray-100 flex items-center justify-center text-gray-400"><span class="material-symbols-outlined text-5xl">no_photography</span></div>`;
+    preview.innerHTML = `${foto}
+        <div class="p-4 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">${esc(car.brand_name)} &middot; ${car.year}</p>
+                <p class="font-bold text-on-surface truncate">${esc(car.model)}</p>
+                <p class="text-xs text-on-surface-variant mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">location_on</span>${esc(car.location)}</p>
+            </div>
+            <a href="views/detail_kendaraan.php?id=${car.id}" class="shrink-0 text-sm font-bold text-primary hover:underline">Lihat detail</a>
+        </div>`;
+    preview.classList.remove('hidden');
+
+    badge.textContent = `${car.brand_name} ${car.model} (${car.year})`;
+    badge.classList.remove('hidden');
+
+    document.getElementById('harga').value = new Intl.NumberFormat('id-ID').format(Math.round(car.price));
+    hint.classList.add('hidden');
+    hitungKredit();
+}
+
+// Beri tahu pengguna kalau harga diubah dari harga listing
+function cekHargaManual() {
+    const id = document.getElementById('pilih_kendaraan').value;
+    const car = daftarKendaraan.find(c => String(c.id) === String(id));
+    const hint = document.getElementById('hint_harga');
+    if (!car) { hint.classList.add('hidden'); return; }
+    const harga = getRawValue(document.getElementById('harga').value);
+    if (harga !== Math.round(car.price)) {
+        hint.textContent = `Harga diubah manual. Harga listing kendaraan ini: ${formatRp(car.price)}.`;
+        hint.classList.remove('hidden');
+    } else {
+        hint.classList.add('hidden');
+    }
+}
+
+// Inisialisasi
+document.addEventListener("DOMContentLoaded", () => {
+    loadSession();
+    updateDpText();
+    hitungKredit();
+    muatKendaraan();
+});
+</script>
+</body>
+</html>

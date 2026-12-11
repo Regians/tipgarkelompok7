@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TitipGarasi - Marketplace Kendaraan Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#004ac6",
+                        "primary-container": "#2563eb",
+                        "on-primary": "#ffffff",
+                        "surface": "#eef3ff",
+                        "on-surface": "#0b1c30",
+                        "surface-container": "#dce9ff",
+                        "surface-container-low": "#e7f0ff",
+                        "surface-container-high": "#cddfff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#434655",
+                        tertiary: "#006242",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#007d55",
+                        error: "#ba1a1a"
+                    },
+                    fontFamily: { sans: ["Plus Jakarta Sans", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .row-track { scroll-snap-type: x proximity; cursor: grab; -webkit-overflow-scrolling: touch; }
+        .row-track.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+        .row-track img, .row-track a { -webkit-user-drag: none; }
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.show { opacity: 1; transform: none; }
+        .hero-grid {
+            background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+            background-size: 44px 44px;
+            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%);
+        }
+        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .hero-photo { -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 45%); mask-image: linear-gradient(to right, transparent 0%, #000 45%); }
+        .floaty { animation: floaty 5s ease-in-out infinite; }
+        @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+        .skeleton { background: linear-gradient(90deg, #e5eeff 25%, #f3f7ff 50%, #e5eeff 75%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; }
+        @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .floaty, .skeleton { animation: none; } }
+    </style>
+    <link rel="stylesheet" href="assets/css/theme.css"/>
+</head>
+<body class="bg-surface font-sans text-on-surface antialiased min-h-screen flex flex-col">
+
+<!-- HEADER -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm border-b border-gray-100">
+    <div class="h-20 max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2 shrink-0 group">
+            <span class="material-symbols-outlined text-primary text-3xl">directions_car</span>
+            <span class="font-bold text-xl tracking-tight text-on-surface group-hover:text-primary transition-colors">TitipGarasi</span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-6">
+            <a href="#katalog" class="text-primary font-bold transition-colors">Katalog Kendaraan</a>
+            <a href="kalkulator_kredit.html" class="text-on-surface-variant hover:text-primary font-semibold transition-colors">Simulasi Kredit</a>
+            <a href="komparasi.html" class="text-on-surface-variant hover:text-primary font-semibold transition-colors">Komparasi</a>
+        </nav>
+        <div class="flex items-center gap-4 shrink-0" id="auth-section"></div>
+    </div>
+</header>
+
+<main class="w-full pt-20 flex-1">
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#001a4d] via-primary to-primary-container text-white">
+        <!-- Foto mobil asli. Jika ada file assets/images/hero-mobil.jpg, file itu dipakai; jika tidak, memakai foto Pexels (bebas pakai) -->
+        <div class="hero-photo absolute inset-y-0 right-0 w-full lg:w-[62%] bg-cover bg-center opacity-40 lg:opacity-100 pointer-events-none" style="background-image:url('assets/images/hero-mobil.jpg'),url('https://images.pexels.com/photos/5054166/pexels-photo-5054166.jpeg?auto=compress&cs=tinysrgb&w=1600');"></div>
+        <div class="hero-grid absolute inset-0 pointer-events-none"></div>
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-primary-container/40 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-tertiary-container/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-12 gap-12 items-center min-h-[520px]">
+            <div class="lg:col-span-7">
+                <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/20 px-4 py-1.5 rounded-full text-sm mb-6">
+                    <span class="material-symbols-outlined text-[18px] text-emerald-300" style="font-variation-settings:'FILL' 1;">verified</span>
+                    Standar Kurasi Otomotif Terverifikasi
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
+                    Temukan Mobil Bekas <span class="text-emerald-300">Impianmu</span>,<br class="hidden md:block"/> Aman &amp; Transparan.
+                </h1>
+                <p class="text-lg text-white/80 max-w-xl mb-8">
+                    Setiap unit melalui audit menyeluruh dan pengecekan legalitas. Cari, bandingkan, nego langsung dengan sales, lalu booking dalam satu tempat.
+                </p>
+
+                <form id="search-form" class="bg-white rounded-2xl shadow-2xl p-2 flex flex-col sm:flex-row gap-2 max-w-2xl" onsubmit="event.preventDefault(); searchFromHero();">
+                    <div class="flex items-center gap-3 flex-1 px-4">
+                        <span class="material-symbols-outlined text-primary">search</span>
+                        <input type="text" id="search-input" placeholder="Cari model atau merek, contoh: Fortuner, Vario..." class="w-full py-3.5 bg-transparent text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none">
+                    </div>
+                    <button type="submit" class="bg-primary hover:bg-primary-container text-white font-bold px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2">
+                        Cari Mobil <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                    </button>
+                </form>
+
+                <div id="brand-chips" class="flex flex-wrap items-center gap-2 mt-5 text-sm"></div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-xl mt-10 pt-8 border-t border-white/15">
+                    <div><div id="stat-unit" class="text-3xl font-extrabold">–</div><div class="text-sm text-white/70">Unit tersedia</div></div>
+                    <div><div class="text-3xl font-extrabold">100%</div><div class="text-sm text-white/70">Terverifikasi</div></div>
+                    <div><div class="text-3xl font-extrabold">Nego</div><div class="text-sm text-white/70">Langsung via chat</div></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- KATALOG: 4 BARIS GESER KIRI/KANAN -->
+    <section id="katalog" class="w-full max-w-7xl mx-auto px-4 lg:px-8 pt-16 pb-6 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
+            <div>
+                <p class="text-primary font-bold text-sm uppercase tracking-widest mb-2">Katalog Kendaraan</p>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Jelajahi Unit Pilihan</h2>
+                <p class="text-on-surface-variant mt-2">Geser ke kiri atau kanan untuk melihat lebih banyak unit di setiap baris.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="unit-count" class="bg-primary/10 text-primary text-sm px-4 py-1.5 rounded-full font-bold">...</span>
+                <button id="reset-search" type="button" onclick="resetSearch()" class="hidden items-center gap-1 text-sm font-bold text-error hover:underline">
+                    <span class="material-symbols-outlined text-[18px]">close</span> Hapus pencarian
+                </button>
+            </div>
+        </div>
+
+        <div id="search-info" class="hidden mb-8 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface-variant text-sm"></div>
+        <div id="rows" class="flex flex-col gap-12"></div>
+        <div id="empty-state" class="hidden"></div>
+    </section>
+
+    <!-- TERLARIS & SALES TERBAIK (diisi dari api/highlights.php) -->
+    <section id="terlaris" class="hidden w-full max-w-7xl mx-auto px-4 lg:px-8 pt-14 pb-6 scroll-mt-24">
+        <div id="hl-cars-wrap" class="hidden">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                <div>
+                    <p class="text-primary font-bold text-sm uppercase tracking-widest mb-2">Paling Diminati</p>
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Mobil Terlaris</h2>
+                    <p class="text-on-surface-variant mt-2">Berdasarkan unit yang benar-benar terjual dalam 1 tahun terakhir.</p>
+                </div>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div id="hl-cars" class="lg:col-span-2 grid sm:grid-cols-2 gap-5"></div>
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <h3 class="text-lg font-extrabold flex items-center gap-2"><span class="material-symbols-outlined text-primary">directions_car</span> Merek Terlaris</h3>
+                    <p class="text-sm text-on-surface-variant mb-5">Jumlah mobil terjual per merek</p>
+                    <ol id="hl-brands" class="space-y-4"></ol>
+                </div>
+            </div>
+        </div>
+
+        <div id="hl-sales-wrap" class="hidden mt-16">
+            <div class="mb-8">
+                <p class="text-primary font-bold text-sm uppercase tracking-widest mb-2">Dipercaya Pembeli</p>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Sales Terbaik</h2>
+                <p class="text-on-surface-variant mt-2">Dinilai dari jumlah unit terjual, kehadiran, dan ulasan pelanggan selama 1 tahun terakhir.</p>
+            </div>
+            <div id="hl-sales" class="grid md:grid-cols-3 gap-5"></div>
+        </div>
+    </section>
+
+    <!-- KENAPA TITIPGARASI -->
+    <section class="w-full bg-surface-container-lowest border-y border-gray-100 mt-14">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 py-20">
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <p class="text-primary font-bold text-sm uppercase tracking-widest mb-2">Kenapa TitipGarasi</p>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Beli mobil bekas tanpa was-was</h2>
+                <p class="text-on-surface-variant">Semua yang kamu butuhkan untuk memutuskan, dalam satu platform.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="reveal group p-7 rounded-2xl bg-surface border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-2xl bg-tertiary/10 text-tertiary flex items-center justify-center mb-5 group-hover:bg-tertiary group-hover:text-white transition-colors"><span class="material-symbols-outlined text-3xl">verified_user</span></div>
+                    <h3 class="font-bold text-lg mb-2">Unit Terverifikasi</h3>
+                    <p class="text-sm text-on-surface-variant leading-relaxed">Setiap unit diaudit dan dicek legalitasnya sebelum tayang di katalog.</p>
+                </div>
+                <div class="reveal group p-7 rounded-2xl bg-surface border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-colors"><span class="material-symbols-outlined text-3xl">forum</span></div>
+                    <h3 class="font-bold text-lg mb-2">Nego Langsung</h3>
+                    <p class="text-sm text-on-surface-variant leading-relaxed">Chat dengan sales kapan saja untuk tanya detail dan tawar harga terbaik.</p>
+                </div>
+                <div class="reveal group p-7 rounded-2xl bg-surface border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:text-white transition-colors"><span class="material-symbols-outlined text-3xl">calculate</span></div>
+                    <h3 class="font-bold text-lg mb-2">Simulasi Kredit</h3>
+                    <p class="text-sm text-on-surface-variant leading-relaxed">Hitung estimasi cicilan sesuai DP dan tenor sebelum kamu memutuskan.</p>
+                </div>
+                <div class="reveal group p-7 rounded-2xl bg-surface border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-5 group-hover:bg-rose-500 group-hover:text-white transition-colors"><span class="material-symbols-outlined text-3xl">compare_arrows</span></div>
+                    <h3 class="font-bold text-lg mb-2">Komparasi Unit</h3>
+                    <p class="text-sm text-on-surface-variant leading-relaxed">Bandingkan spesifikasi beberapa mobil berdampingan agar pilihanmu mantap.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CARA KERJA -->
+    <section id="cara-kerja" class="w-full max-w-7xl mx-auto px-4 lg:px-8 py-20 scroll-mt-24">
+        <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+            <p class="text-primary font-bold text-sm uppercase tracking-widest mb-2">Cara Kerja</p>
+            <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Dapat mobil dalam 3 langkah</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8 relative">
+            <div class="hidden md:block absolute top-10 left-[16%] right-[16%] border-t-2 border-dashed border-primary/30"></div>
+            <div class="reveal relative text-center">
+                <div class="relative z-10 w-20 h-20 mx-auto rounded-full bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/30 mb-5"><span class="material-symbols-outlined text-4xl">search</span></div>
+                <div class="text-xs font-bold text-primary uppercase tracking-widest mb-1">Langkah 1</div>
+                <h3 class="font-bold text-xl mb-2">Cari &amp; Bandingkan</h3>
+                <p class="text-on-surface-variant text-sm max-w-xs mx-auto">Telusuri katalog, simpan favorit ke Garasi Saya, dan bandingkan beberapa unit.</p>
+            </div>
+            <div class="reveal relative text-center">
+                <div class="relative z-10 w-20 h-20 mx-auto rounded-full bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/30 mb-5"><span class="material-symbols-outlined text-4xl">chat</span></div>
+                <div class="text-xs font-bold text-primary uppercase tracking-widest mb-1">Langkah 2</div>
+                <h3 class="font-bold text-xl mb-2">Chat &amp; Negosiasi</h3>
+                <p class="text-on-surface-variant text-sm max-w-xs mx-auto">Hubungi sales langsung lewat chat untuk tanya kondisi dan tawar harga.</p>
+            </div>
+            <div class="reveal relative text-center">
+                <div class="relative z-10 w-20 h-20 mx-auto rounded-full bg-tertiary text-white flex items-center justify-center shadow-lg shadow-tertiary/30 mb-5"><span class="material-symbols-outlined text-4xl">shopping_cart_checkout</span></div>
+                <div class="text-xs font-bold text-tertiary uppercase tracking-widest mb-1">Langkah 3</div>
+                <h3 class="font-bold text-xl mb-2">Booking dengan Aman</h3>
+                <p class="text-on-surface-variant text-sm max-w-xs mx-auto">Amankan unit pilihanmu lewat fitur booking, lalu lanjutkan proses transaksi.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="w-full max-w-7xl mx-auto px-4 lg:px-8 pb-20">
+        <div class="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#001a4d] via-primary to-primary-container text-white px-8 py-14 md:px-16 grid md:grid-cols-2 gap-8 items-center">
+            <div class="absolute -right-10 -top-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative">
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Siap menemukan mobil bekas pilihanmu?</h2>
+                <p class="text-white/80 max-w-md">Telusuri unit terverifikasi, hitung cicilannya, lalu nego langsung dengan sales kami.</p>
+            </div>
+            <div class="relative flex flex-wrap gap-3 md:justify-end">
+                <a href="#katalog" class="bg-white text-primary font-bold px-7 py-3.5 rounded-xl hover:bg-surface-container transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined">directions_car</span> Lihat Katalog
+                </a>
+                <a href="kalkulator_kredit.html" class="border border-white/40 font-bold px-7 py-3.5 rounded-xl hover:bg-white/10 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined">calculate</span> Simulasi Kredit
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="w-full bg-surface-container-lowest border-t border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 py-12 grid md:grid-cols-3 gap-8">
+        <div>
+            <div class="flex items-center gap-2 mb-3"><span class="material-symbols-outlined text-primary text-2xl">directions_car</span><span class="font-bold text-lg">TitipGarasi</span></div>
+            <p class="text-sm text-on-surface-variant max-w-xs">Marketplace kendaraan online dengan unit terverifikasi, transparan, dan mudah dinegosiasikan.</p>
+        </div>
+        <div>
+            <h4 class="font-bold mb-3">Jelajahi</h4>
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li><a class="hover:text-primary" href="#katalog">Katalog Kendaraan</a></li>
+                <li><a class="hover:text-primary" href="kalkulator_kredit.html">Simulasi Kredit</a></li>
+                <li><a class="hover:text-primary" href="komparasi.html">Komparasi</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="font-bold mb-3">Akun</h4>
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li><a class="hover:text-primary" href="auth/login.php">Masuk</a></li>
+                <li><a class="hover:text-primary" href="auth/register.php">Daftar</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="border-t border-gray-100 py-5 text-center text-sm text-on-surface-variant">&copy; 2026 TitipGarasi. Transaksi Aman, Mudah, Terpercaya.</div>
+</footer>
+
+<script src="assets/js/wishlist.js"></script>
+<script>
+// ---------- Util ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+
+let currentRole = null;
+let wishlistIds = [];
+
+const ROWS = [
+    { key: 'terbaru',    title: 'Terbaru di Garasi',  sub: 'Unit yang baru masuk dan paling aktif',    icon: 'new_releases',      sort: null },
+    { key: 'terjangkau', title: 'Harga Terjangkau',   sub: 'Urut dari harga paling bersahabat',        icon: 'savings',           sort: (a, b) => a.price - b.price },
+    { key: 'tahun',      title: 'Tahun Termuda',      sub: 'Kendaraan dengan tahun produksi terbaru',  icon: 'calendar_month',    sort: (a, b) => b.year - a.year },
+    { key: 'premium',    title: 'Pilihan Premium',    sub: 'Unit kelas atas untuk kamu yang ingin lebih', icon: 'workspace_premium', sort: (a, b) => b.price - a.price }
+];
+
+// ---------- Session ----------
+async function loadSession() {
+    const authSection = document.getElementById('auth-section');
+    try {
+        const data = await (await fetch('api/session.php')).json();
+        if (data.status === 'logged_in') {
+            currentRole = data.role;
+            let link = '';
+            if (data.role === 'admin') link = '<a href="admin/dashboard.php" class="hidden md:inline-flex items-center gap-1 bg-tertiary text-on-tertiary px-4 py-2 rounded-lg font-semibold hover:bg-tertiary-container transition-colors shadow-sm">Panel Admin</a><a href="chat/index.php" class="text-primary font-semibold">Pesan</a>';
+            else if (data.role === 'owner') link = '<a href="owner/dashboard.php" class="hidden md:inline-flex items-center gap-1 bg-tertiary text-on-tertiary px-4 py-2 rounded-lg font-semibold hover:bg-tertiary-container transition-colors shadow-sm">Dashboard Owner</a>';
+            else if (data.role === 'sales' || data.role === 'penjual') link = '<a href="seller/dashboard_analitik.php" class="hidden md:inline-flex items-center gap-1 bg-tertiary text-on-tertiary px-4 py-2 rounded-lg font-semibold hover:bg-tertiary-container transition-colors shadow-sm">Dashboard Sales</a><a href="chat/index.php" class="text-primary font-semibold">Pesan</a>';
+            else link = '<a href="profile/garasi_saya.php" class="hidden md:inline-flex items-center gap-1 bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-container transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">favorite</span> Garasi Saya</a><a href="chat/index.php" class="hidden md:inline-flex text-primary font-semibold">Pesan</a>';
+
+            authSection.innerHTML = `${link}
+                <a href="profile/my_profile.php" class="flex items-center gap-2 text-on-surface font-semibold px-3 py-2 rounded-lg hover:bg-surface-container-low transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">person</span></div>
+                    <span>${esc(data.name)}</span>
+                </a>
+                <a href="auth/logout.php" class="text-error font-semibold hover:underline text-sm ml-2">Logout</a>`;
+
+        } else {
+            authSection.innerHTML = `<a href="auth/login.php" class="font-semibold text-primary px-4 py-2 rounded-lg border border-primary hover:bg-surface-container-low transition-colors">Masuk / Daftar</a>`;
+        }
+    } catch (e) { console.error('Gagal meload session', e); }
+}
+
+async function loadWishlistIds() {
+    if (currentRole !== 'pembeli') return;
+    try {
+        const j = await (await fetch('api/wishlist.php')).json();
+        if (j.status === 'success') wishlistIds = j.ids;
+    } catch (e) { console.error('Gagal meload wishlist', e); }
+}
+
+// ---------- Kartu kendaraan ----------
+function cardHtml(item) {
+    const canWish = currentRole === null || currentRole === 'pembeli';
+    const isWish = wishlistIds.includes(Number(item.id));
+    const img = item.main_image
+        ? `<img src="${encodeURI(item.main_image)}" alt="${esc(item.model)}" draggable="false" loading="lazy" onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\\'w-full h-full flex flex-col items-center justify-center text-gray-400 gap-1\\'><span class=\\'material-symbols-outlined text-4xl\\'>no_photography</span><span class=\\'text-xs font-bold\\'>Gagal memuat foto</span></div>';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
+        : `<div class="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-1"><span class="material-symbols-outlined text-4xl">no_photography</span><span class="text-xs">Tidak ada foto</span></div>`;
+    const heart = canWish ? `
+        <button type="button" data-wishlist data-vehicle-id="${item.id}" data-api="api/wishlist.php" data-login="auth/login.php" onclick="toggleWishlist(this, event)" aria-label="Simpan ke Garasi" aria-pressed="${isWish}"
+            class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-white/90 backdrop-blur shadow-md flex items-center justify-center hover:scale-110 transition-transform ${isWish ? 'text-error' : 'text-on-surface-variant'}">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' ${isWish ? 1 : 0};">favorite</span>
+        </button>` : '';
+    const bumped = item.bumped_until && new Date(item.bumped_until.replace(' ', 'T')) > new Date();
+    return `
+    <article class="group w-[270px] sm:w-[290px] shrink-0 snap-start bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+        <div class="relative aspect-[4/3] overflow-hidden bg-surface-container-low">
+            ${img}${heart}
+            <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+                <span class="inline-flex items-center gap-1 bg-white/90 backdrop-blur px-2.5 py-1 rounded-md text-tertiary text-xs font-bold shadow-sm"><span class="material-symbols-outlined text-[14px]">verified</span> Terverifikasi</span>
+                ${bumped ? '<span class="inline-flex items-center gap-1 bg-yellow-400 text-yellow-900 px-2.5 py-1 rounded-md text-xs font-bold shadow-sm"><span class="material-symbols-outlined text-[14px]">bolt</span> Disundul</span>' : ''}
+            </div>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+            <div class="flex justify-between items-center text-[11px] text-on-surface-variant font-bold uppercase tracking-wider mb-2">
+                <span class="truncate">${esc(item.brand_name)}</span>
+                <span class="flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded shrink-0"><span class="material-symbols-outlined text-[12px] text-primary">location_on</span>${esc(item.location)}</span>
+            </div>
+            <h3 class="text-lg font-bold line-clamp-1 group-hover:text-primary transition-colors">${esc(item.model)}</h3>
+            <div class="flex items-center gap-3 text-sm text-on-surface-variant mt-1 mb-4">
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">calendar_today</span>${esc(item.year)}</span>
+                <span class="flex items-center gap-1 capitalize"><span class="material-symbols-outlined text-[16px]">build_circle</span>${esc(item.condition_status)}</span>
+            </div>
+            <div class="mt-auto">
+                <span class="block text-xs text-on-surface-variant font-semibold">Harga OTR</span>
+                <span class="block text-xl font-extrabold text-primary mb-4">${rupiah(item.price)}</span>
+                <a href="views/detail_kendaraan.php?id=${item.id}" draggable="false" class="w-full py-2.5 bg-surface text-on-surface rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary hover:text-white border border-gray-200 hover:border-transparent transition-all">Lihat Detail <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
+            </div>
+        </div>
+    </article>`;
+}
+
+function skeletonCards() {
+    return Array.from({ length: 5 }).map(() => `<div class="w-[270px] sm:w-[290px] shrink-0 rounded-2xl overflow-hidden border border-gray-100 bg-white"><div class="aspect-[4/3] skeleton"></div><div class="p-5 space-y-3"><div class="h-3 w-1/3 rounded skeleton"></div><div class="h-5 w-2/3 rounded skeleton"></div><div class="h-8 w-1/2 rounded skeleton"></div></div></div>`).join('');
+}
+
+// ---------- Baris geser kiri/kanan ----------
+function buildRows() {
+    const wrap = document.getElementById('rows');
+    wrap.innerHTML = ROWS.map(r => `
+        <div id="row-${r.key}" class="reveal">
+            <div class="flex items-end justify-between mb-5 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">${r.icon}</span></div>
+                    <div><h3 class="text-xl md:text-2xl font-extrabold tracking-tight leading-tight">${r.title}</h3><p class="text-sm text-on-surface-variant">${r.sub}</p></div>
+                </div>
+                <div class="hidden sm:flex items-center gap-2 shrink-0">
+                    <button type="button" data-dir="-1" aria-label="Geser kiri" class="row-btn w-10 h-10 rounded-full border border-gray-200 bg-white flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary disabled:opacity-30 disabled:pointer-events-none transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+                    <button type="button" data-dir="1" aria-label="Geser kanan" class="row-btn w-10 h-10 rounded-full border border-gray-200 bg-white flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary disabled:opacity-30 disabled:pointer-events-none transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="row-track no-scrollbar flex gap-5 overflow-x-auto pb-4 -mx-4 px-4 lg:mx-0 lg:px-0"></div>
+            </div>
+        </div>`).join('');
+
+    ROWS.forEach(r => {
+        const row = document.getElementById('row-' + r.key);
+        const track = row.querySelector('.row-track');
+        const btns = row.querySelectorAll('.row-btn');
+        const update = () => {
+            btns[0].disabled = track.scrollLeft <= 4;
+            btns[1].disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        };
+        btns.forEach(b => b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth * 0.85, behavior: 'smooth' })));
+        track.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        track._update = update;
+        enableDrag(track);
+    });
+}
+
+function enableDrag(el) {
+    let down = false, moved = false, startX = 0, startLeft = 0;
+    el.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; moved = false; startX = e.clientX; startLeft = el.scrollLeft;
+    });
+    window.addEventListener('pointermove', e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 6) { moved = true; el.classList.add('dragging'); }
+        if (moved) el.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('pointerup', () => { if (!down) return; down = false; el.classList.remove('dragging'); });
+    el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+}
+
+function fillRows(list) {
+    ROWS.forEach(r => {
+        const track = document.querySelector(`#row-${r.key} .row-track`);
+        const data = r.sort ? [...list].sort(r.sort) : [...list];
+        track.innerHTML = data.map(cardHtml).join('');
+        track.scrollLeft = 0;
+        requestAnimationFrame(() => track._update && track._update());
+    });
+}
+
+// ---------- Katalog ----------
+function renderBrandChips(list) {
+    const brands = [...new Set(list.map(i => i.brand_name))].slice(0, 6);
+    const box = document.getElementById('brand-chips');
+    if (!brands.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<span class="text-white/70">Populer:</span>` + brands.map(b => `<button type="button" onclick="searchBrand(this.dataset.b)" data-b="${esc(b)}" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 transition-colors">${esc(b)}</button>`).join('');
+}
+
+async function loadCatalog(initial = false) {
+    const q = document.getElementById('search-input').value.trim();
+    const rows = document.getElementById('rows'), empty = document.getElementById('empty-state');
+    const info = document.getElementById('search-info'), reset = document.getElementById('reset-search');
+
+    rows.classList.remove('hidden'); empty.classList.add('hidden');
+    document.querySelectorAll('.row-track').forEach(t => t.innerHTML = skeletonCards());
+
+    try {
+        const json = await (await fetch(`api/catalog.php?q=${encodeURIComponent(q)}`)).json();
+        const list = (json.data || []).map(i => ({ ...i, price: Number(i.price), year: Number(i.year) }));
+        document.getElementById('unit-count').textContent = `${json.count} Unit`;
+
+        if (initial || !q) {
+            document.getElementById('stat-unit').textContent = json.count;
+            renderBrandChips(list);
+        }
+
+        if (q) {
+            info.classList.remove('hidden');
+            info.innerHTML = `Menampilkan hasil untuk <b class="text-on-surface">“${esc(q)}”</b> &mdash; ${json.count} unit ditemukan.`;
+            reset.classList.remove('hidden'); reset.classList.add('inline-flex');
+        } else {
+            info.classList.add('hidden');
+            reset.classList.add('hidden'); reset.classList.remove('inline-flex');
+        }
+
+        if (list.length === 0) {
+            rows.classList.add('hidden'); empty.classList.remove('hidden');
+            empty.innerHTML = `<div class="flex flex-col items-center justify-center py-20 text-on-surface-variant bg-white rounded-2xl border border-dashed border-gray-300">
+                <span class="material-symbols-outlined text-6xl text-gray-300 mb-3">search_off</span>
+                <h3 class="text-xl font-bold text-on-surface mb-1">Tidak ada kendaraan ditemukan</h3>
+                <p class="text-sm mb-4">Coba kata kunci lain atau tampilkan semua unit.</p>
+                <button onclick="resetSearch()" class="px-5 py-2 rounded-lg bg-primary text-white font-bold hover:bg-primary-container transition-colors">Tampilkan Semua</button></div>`;
+            return;
+        }
+        fillRows(list);
+    } catch (err) {
+        rows.innerHTML = `<div class="text-center text-error font-bold">Gagal memuat katalog: ${esc(err)}</div>`;
+    }
+}
+
+function searchFromHero() {
+    loadCatalog().then(() => document.getElementById('katalog').scrollIntoView({ behavior: 'smooth' }));
+}
+function searchBrand(b) {
+    document.getElementById('search-input').value = b;
+    searchFromHero();
+}
+function resetSearch() {
+    document.getElementById('search-input').value = '';
+    loadCatalog();
+}
+
+// ---------- Mobil terlaris & sales terbaik ----------
+function starsHtml(r) {
+    const full = Math.round(r);
+    return '<span class="text-amber-500 tracking-wider">' + '★'.repeat(full) + '☆'.repeat(5 - full) + '</span>';
+}
+async function loadHighlights() {
+    try {
+        const json = await (await fetch('api/highlights.php')).json();
+        if (json.status !== 'success') return;
+        const d = json.data, sec = document.getElementById('terlaris');
+        let any = false;
+
+        if (d.cars.length) {
+            any = true;
+            document.getElementById('hl-cars-wrap').classList.remove('hidden');
+            document.getElementById('hl-cars').innerHTML = d.cars.map((c, i) => {
+                const img = c.image
+                    ? `<img src="${encodeURI(c.image)}" alt="${esc(c.model)}" loading="lazy" draggable="false" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full flex items-center justify-center text-gray-300"><span class="material-symbols-outlined text-6xl">directions_car</span></div>`;
+                return `<article class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-shadow flex flex-col">
+                    <div class="relative aspect-[16/9] bg-surface-container-low overflow-hidden">${img}
+                        <span class="absolute top-3 left-3 w-9 h-9 rounded-full flex items-center justify-center font-extrabold shadow ${i === 0 ? 'bg-amber-400 text-amber-950' : 'bg-white text-on-surface'}">${i + 1}</span>
+                    </div>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="text-[11px] text-on-surface-variant font-bold uppercase tracking-wider">${esc(c.brand)}</div>
+                        <h3 class="text-lg font-bold line-clamp-1">${esc(c.model)}</h3>
+                        <div class="flex items-center justify-between mt-3 gap-3">
+                            <span class="inline-flex items-center gap-1 text-sm font-bold text-tertiary"><span class="material-symbols-outlined text-[18px]">local_fire_department</span> ${c.unit} unit terjual</span>
+                            <button type="button" data-q="${esc(c.model)}" onclick="searchBrand(this.dataset.q)" class="text-sm font-bold text-primary hover:underline">Cari unit serupa</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+        if (d.brands.length) {
+            const max = Math.max(...d.brands.map(b => b.unit));
+            document.getElementById('hl-brands').innerHTML = d.brands.map((b, i) => `<li>
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                    <button type="button" data-q="${esc(b.name)}" onclick="searchBrand(this.dataset.q)" class="font-bold hover:text-primary text-left"><span class="text-on-surface-variant font-semibold mr-1">${i + 1}.</span>${esc(b.name)}</button>
+                    <span class="font-bold text-on-surface-variant">${b.unit} unit</span>
+                </div>
+                <div class="h-2.5 bg-surface-container rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-primary to-primary-container" style="width:${Math.round(b.unit / max * 100)}%"></div></div>
+            </li>`).join('');
+        }
+
+        if (d.sales.length) {
+            any = true;
+            document.getElementById('hl-sales-wrap').classList.remove('hidden');
+            document.getElementById('hl-sales').innerHTML = d.sales.map((s, i) => {
+                const top = i === 0;
+                const initial = esc((s.name || '?').trim().charAt(0).toUpperCase());
+                return `<article class="bg-white rounded-2xl border ${top ? 'border-amber-300 ring-2 ring-amber-200 shadow-lg' : 'border-gray-100 shadow-sm'} p-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full flex items-center justify-center text-xl font-extrabold ${top ? 'bg-amber-400 text-amber-950' : 'bg-primary/10 text-primary'}">${initial}</div>
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-lg truncate">${esc(s.name)}</div>
+                            <div class="text-xs font-bold uppercase tracking-wider ${top ? 'text-amber-700' : 'text-on-surface-variant'}">${top ? 'Sales Terbaik' : 'Peringkat ' + (i + 1)}</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-5 pt-5 border-t border-gray-100">
+                        <div><div class="text-2xl font-extrabold">${s.unit}</div><div class="text-xs text-on-surface-variant font-semibold">Unit terjual</div></div>
+                        <div>${s.rating !== null
+                            ? `<div class="text-2xl font-extrabold">${Number(s.rating).toFixed(1).replace('.', ',')}<span class="text-sm text-on-surface-variant font-bold"> / 5</span></div><div class="text-xs text-on-surface-variant font-semibold">${starsHtml(s.rating)} ${s.reviews} ulasan</div>`
+                            : `<div class="text-sm font-bold text-on-surface-variant mt-1">Belum ada ulasan</div>`}</div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+        if (any) sec.classList.remove('hidden');
+    } catch (e) { console.error('Gagal memuat sorotan', e); }
+}
+
+// ---------- Animasi muncul saat scroll ----------
+function initReveal() {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
+
+// ---------- Init ----------
+document.addEventListener('DOMContentLoaded', async () => {
+    buildRows();
+    initReveal();
+    await loadSession();
+    await loadWishlistIds();
+    loadCatalog(true);
+    loadHighlights();
+});
+</script>
+</body>
+</html>

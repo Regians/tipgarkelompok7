@@ -1,0 +1,17 @@
+# Data rahasia & berkas yang tidak boleh ke GitHub
+config/credentials.php
+
+# Dump data asli / backup
+database/import_hosting.sql
+*.bak
+
+# Unggahan pengguna (foto kendaraan, dokumen KYC)
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Lain-lain
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

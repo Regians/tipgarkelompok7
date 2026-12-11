@@ -1,0 +1,99 @@
+/*
+ * TitipGarasi - Tema Tampilan (bersih, profesional, ramah pengguna)
+ * ---------------------------------------------------------------
+ * File ini HANYA mengubah tampilan (warna, latar, bayangan).
+ * Tidak ada logika/fitur yang diubah. Untuk membatalkan tema,
+ * hapus tag <link> ke theme.css atau kosongkan file ini.
+ */
+
+:root {
+  --tg-navy:#0b1f4d; --tg-blue:#004ac6; --tg-sky:#3b82f6;
+  --tg-line:#d8e1ef;
+}
+
+::selection { background:#cfe0ff; color:#0b1c30; }
+
+/* ---------- LATAR HALAMAN: biru-abu lembut, tanpa corak ---------- */
+html body {
+  background-color:#eaf0f9 !important;
+  background-image:
+    radial-gradient(900px 480px at 0% -5%,  rgba(59,130,246,.16), transparent 62%),
+    radial-gradient(800px 480px at 100% 0%, rgba(14,165,198,.12), transparent 62%) !important;
+  background-attachment:fixed !important;
+}
+
+/* ---------- HEADER: putih bersih + garis biru tipis ---------- */
+header.fixed, body > header {
+  background-color:rgba(255,255,255,.96) !important;
+  background-image:linear-gradient(90deg,#004ac6,#3b82f6) !important;
+  background-size:100% 3px !important;
+  background-position:left bottom !important;
+  background-repeat:no-repeat !important;
+  border-bottom:0 !important;
+  box-shadow:0 6px 20px -12px rgba(11,31,77,.35) !important;
+}
+header .material-symbols-outlined.text-3xl {
+  background:linear-gradient(135deg,#004ac6,#3b82f6) !important;
+  color:#fff !important; font-size:24px !important; padding:8px; border-radius:12px;
+}
+
+/* ---------- FOOTER: biru tua polos ---------- */
+footer {
+  background-color:#0b1f4d !important;
+  background-image:linear-gradient(135deg,#0b1f4d 0%,#12347d 100%) !important;
+  border-top:0 !important;
+}
+footer, footer p, footer li, footer a, footer span, footer div, footer h4 { color:rgba(226,236,255,.88) !important; }
+footer h4, footer .font-bold { color:#fff !important; }
+footer .material-symbols-outlined { color:#93c5fd !important; }
+footer a:hover { color:#fff !important; }
+footer [class*="border-"] { border-color:rgba(255,255,255,.16) !important; }
+
+/* ---------- KARTU: putih bersih, tepi lembut ---------- */
+:is(div,section,article,aside,form):is(.bg-white,.bg-surface-container-lowest):is(.rounded-xl,.rounded-2xl,.rounded-3xl):not([class*="max-w-[85"]) {
+  background-color:#ffffff;
+  border-color:var(--tg-line);
+}
+/* garis biru tipis di atas kartu besar (dashboard, form, panel) */
+:is(div,section,article,aside,form):is(.bg-white,.bg-surface-container-lowest):is(.rounded-2xl,.rounded-3xl,.max-w-md):not([class*="max-w-[85"]):not(article) {
+  background-image:linear-gradient(90deg,#004ac6,#3b82f6);
+  background-size:100% 4px;
+  background-position:left top;
+  background-repeat:no-repeat;
+}
+
+/* ---------- PITA LEBAR PENUH (judul halaman / bagian keunggulan) ---------- */
+:is(div,section).bg-surface-container-lowest:is(.border-b,.border-y):not([class*="rounded"]) {
+  background-image:linear-gradient(100deg,#e3edff 0%,#f4f8ff 100%);
+  border-color:var(--tg-line);
+}
+
+/* ---------- HERO / BANNER BERGRADASI: biru tegas, tanpa corak ---------- */
+.bg-gradient-to-br[class*="from-[#001a4d]"] {
+  background-image:linear-gradient(125deg,#0b1f4d 0%,#0a3a9c 45%,#004ac6 75%,#1d6fe0 100%) !important;
+}
+
+/* ---------- TOMBOL ---------- */
+.bg-primary { background-image:linear-gradient(135deg,#0040ad,#2563eb); }
+.bg-primary[class*="hover:bg-primary"]:hover { background-image:linear-gradient(135deg,#2563eb,#3b82f6); }
+.bg-tertiary { background-image:linear-gradient(135deg,#006242,#0b8f64); }
+.bg-tertiary[class*="hover:bg-tertiary"]:hover { background-image:linear-gradient(135deg,#0b8f64,#16a877); }
+
+/* ---------- TABEL ---------- */
+tr.bg-surface-container-low, thead tr { background-image:linear-gradient(90deg,#e3edff,#eef4ff); }
+tbody tr:nth-child(even) { background-color:rgba(0,74,198,.035); }
+
+/* ---------- FORM: fokus jelas ---------- */
+input:focus, select:focus, textarea:focus {
+  border-color:#004ac6 !important;
+  box-shadow:0 0 0 4px rgba(0,74,198,.15) !important;
+}
+
+/* ---------- HALAMAN LOGIN & DAFTAR: pita biru polos di atas ---------- */
+body.tg-auth::before {
+  content:""; position:absolute; top:0; left:0; width:100%; height:380px; z-index:-1; pointer-events:none;
+  background-image:linear-gradient(125deg,#0b1f4d 0%,#0a3a9c 45%,#004ac6 75%,#1d6fe0 100%);
+}
+body.tg-auth > header { background:transparent !important; box-shadow:none !important; }
+body.tg-auth > header * { color:#fff !important; }
+body.tg-auth > header .material-symbols-outlined.text-3xl { background:rgba(255,255,255,.18) !important; }
